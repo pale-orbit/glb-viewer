@@ -25,16 +25,25 @@ function Controls({ onReady }: { onReady: (controls: OrbitControlsImpl) => void 
     if (!controlsRef.current) return;
     const box = new THREE.Box3().setFromObject(object);
     const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
+    const centerXZ = new THREE.Vector3(
+      (box.min.x + box.max.x) / 2,
+      size.y / 2,
+      (box.min.z + box.max.z) / 2,
+    );
     const maxDim = Math.max(size.x, size.y, size.z);
     const fov = (camera as THREE.PerspectiveCamera).fov * (Math.PI / 180);
-    let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2));
-    cameraZ *= 1.8;
-    camera.position.set(cameraZ, cameraZ, cameraZ);
-    camera.lookAt(center);
-    controlsRef.current.target.copy(center);
-    controlsRef.current.maxDistance = cameraZ * 8;
-    controlsRef.current.minDistance = cameraZ * 0.05;
+    let cameraDistance = Math.abs(maxDim / 2 / Math.tan(fov / 2));
+    cameraDistance *= 1.8;
+    const heightFactor = Math.max(1, size.y / maxDim) * 0.6;
+    camera.position.set(
+      centerXZ.x + cameraDistance,
+      centerXZ.y + cameraDistance * heightFactor,
+      centerXZ.z + cameraDistance,
+    );
+    camera.lookAt(centerXZ);
+    controlsRef.current.target.copy(centerXZ);
+    controlsRef.current.maxDistance = cameraDistance * 10;
+    controlsRef.current.minDistance = cameraDistance * 0.05;
     controlsRef.current.update();
   };
 

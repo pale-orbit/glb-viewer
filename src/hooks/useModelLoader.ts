@@ -55,8 +55,11 @@ export function useModelLoader() {
       (gltf) => {
         if (cancelled) return;
         const box = new THREE.Box3().setFromObject(gltf.scene);
+        const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
-        gltf.scene.position.sub(center);
+        gltf.scene.position.x = -center.x;
+        gltf.scene.position.z = -center.z;
+        gltf.scene.position.y = -box.min.y;
         gltf.scene.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) {
             const mesh = child as THREE.Mesh;
